@@ -1,12 +1,12 @@
 package com.nayeem.redistest.service;
 
-import com.nayeem.redistest.model.TestData;
+import com.nayeem.redistest.model.Participant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -16,8 +16,8 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 public class PerformanceTestService {
 
-    private final RedisTemplate<String, TestData> redisTemplate;
-    private static final String KEY_PREFIX = "testdata:";
+    private final RedisTemplate<String, Participant> redisTemplate;
+    private static final String KEY_PREFIX = "scam:";
     private static final String PERFORMANCE_TEST_PREFIX = "perf-test:";
     
     private final AtomicBoolean testRunning = new AtomicBoolean(false);
@@ -63,17 +63,12 @@ public class PerformanceTestService {
         
         for (int i = 1; i <= totalRecords; i++) {
             try {
-                String id = PERFORMANCE_TEST_PREFIX + String.format("%06d", i);
-                TestData testData = new TestData(
-                    id,
-                    "Performance Test Data " + i,
-                    "This is performance test data entry number " + i,
-                    LocalDateTime.now(),
-                    i
-                );
+                String participantUUID = UUID.randomUUID().toString();
 
-                String key = KEY_PREFIX + id;
-                redisTemplate.opsForValue().set(key, testData, 1, java.util.concurrent.TimeUnit.HOURS);
+                Participant participant = new Participant("scam", participantUUID, "Participant " + i);
+
+                String key = "scam:" + participantUUID;
+                redisTemplate.opsForValue().set(key, participant, 1, java.util.concurrent.TimeUnit.HOURS);
                 
                 insertedCount.incrementAndGet();
                 totalInserted.incrementAndGet();

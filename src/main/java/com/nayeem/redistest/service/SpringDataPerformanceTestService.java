@@ -1,12 +1,13 @@
 package com.nayeem.redistest.service;
 
-import com.nayeem.redistest.model.TestData;
+import com.nayeem.redistest.model.Participant;
+import com.nayeem.redistest.repository.ParticipantRepository;
 import com.nayeem.redistest.repository.TestDataRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
@@ -17,6 +18,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class SpringDataPerformanceTestService {
 
     private final TestDataRepository testDataRepository;
+    private final ParticipantRepository participantRepository;
     
     private final AtomicBoolean testRunning = new AtomicBoolean(false);
     private final AtomicLong insertedCount = new AtomicLong(0);
@@ -61,16 +63,11 @@ public class SpringDataPerformanceTestService {
         
         for (int i = 1; i <= totalRecords; i++) {
             try {
-                String id = "perf-test-" + String.format("%06d", i);
-                TestData testData = new TestData(
-                    id,
-                    "Performance Test Data " + i,
-                    "This is Spring Data performance test data entry number " + i,
-                    LocalDateTime.now(),
-                    i
-                );
+                String participantUUID = UUID.randomUUID().toString();
 
-                testDataRepository.save(testData);
+                Participant participant = new Participant("scam", participantUUID, "Participant " + i);
+
+                participantRepository.save(participant);
                 
                 insertedCount.incrementAndGet();
                 totalInserted.incrementAndGet();

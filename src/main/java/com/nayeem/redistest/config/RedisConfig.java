@@ -3,6 +3,7 @@ package com.nayeem.redistest.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.nayeem.redistest.model.Participant;
 import com.nayeem.redistest.model.TestData;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -42,7 +43,31 @@ public class RedisConfig {
 
     // RedisTemplate for manual Redis operations
     @Bean
-    public RedisTemplate<String, TestData> redisTemplate(RedisConnectionFactory connectionFactory) {
+    public RedisTemplate<String, Participant> redisTemplate(RedisConnectionFactory connectionFactory) {
+        RedisTemplate<String, Participant> template = new RedisTemplate<>();
+        template.setConnectionFactory(connectionFactory);
+        
+        // Use String serializer for keys
+        template.setKeySerializer(new StringRedisSerializer());
+        template.setHashKeySerializer(new StringRedisSerializer());
+        
+        // Create ObjectMapper with JavaTimeModule for LocalDateTime support
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        
+        // Use Jackson2JsonRedisSerializer with specific type for values
+        Jackson2JsonRedisSerializer<Participant> jsonSerializer = new Jackson2JsonRedisSerializer<>(objectMapper, Participant.class);
+        template.setValueSerializer(jsonSerializer);
+        template.setHashValueSerializer(jsonSerializer);
+        
+        template.afterPropertiesSet();
+        return template;
+    }
+
+    // RedisTemplate for TestData operations
+    @Bean
+    public RedisTemplate<String, TestData> testDataRedisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, TestData> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
         
